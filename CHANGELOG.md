@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.9
+
+- 只读角色（reviewer / planner）的提示词重写。在 read-only 沙箱下，Codex 会把提示词里的
+  英文「Do not modify any file」或「read-only」读成「文件系统不可访问」，于是连 `dir`
+  都不跑，直接回「无法读取」。更麻烦的是它不稳定：同样提示词 3 次里会有 1 次自我退缩。
+  改法分两层：①用中文正面陈述「你可以随意读」；②加一条硬性流程「第一步必须真的运行
+  一条查看命令才能回答」。改完连测 3/3 全对。写权限约束仍由 `writable: false` 强制
+  `-s read-only` 保证，不靠提示词。
+
 ## 0.3.8
 
 - Windows 上强制 `-c windows.sandbox="unelevated"`：`~/.codex/config.toml` 里的
