@@ -63,6 +63,25 @@ dsh plugin --profile <profile> add <生成的 tgz>
 
 需要硬性预算时在 `cordis.patch.yml` 里设一个正数（同时作用于宿主 deadline 和插件自身的看门狗），或在单次调用里传 `timeoutMs`。
 
+## Windows 沙箱（必看）
+
+`~/.codex/config.toml` 里如果写着：
+
+```toml
+[windows]
+sandbox = "elevated"
+```
+
+Codex 桌面版会写这一行，但它会让 `workspace-write` 沙箱下的统一执行器起不来。
+症状很隐蔽：**Codex 能正常对话，但读不了、写不了任何文件**，每条命令都返回
+
+```
+Failed to create unified exec process: orchestrator_helper_exit_nonzero: setup helper exited with status Some(1)
+```
+
+插件在 Windows 上固定追加 `-c windows.sandbox="unelevated"` 覆盖掉它。若你的机器需要
+elevated（例如必须提权才能访问某些目录），把这行改成从配置读取，而不是手工删掉。
+
 ## 代理（Windows 上必看）
 
 Codex **不读系统代理设置**，只认进程环境变量 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`。

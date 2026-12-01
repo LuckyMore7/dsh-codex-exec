@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.8
+
+- Windows 上强制 `-c windows.sandbox="unelevated"`：`~/.codex/config.toml` 里的
+  `[windows] sandbox = "elevated"`（Codex 桌面版写入的默认值）会让 `workspace-write` 下的
+  统一执行器起不来，每条命令都返回
+  `Failed to create unified exec process: orchestrator_helper_exit_nonzero: setup helper exited with status Some(1)`。
+  症状是 Codex 能正常回话，但读/写任何文件都失败，很容易被误判成模型能力问题
+
 ## 0.3.7
 
 本仓库从 `LemonServer/dsh-codex-exec` 0.3.6 fork，改动集中在 Windows 本机可用性。
