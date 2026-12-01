@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1
+
+- 0.4.0 的修法不够：它拿 `DSH_INSTALL_DIR` 当唯一锚点，而实测发现工具处理器执行时
+  **这个变量是空的**（`host packages not resolvable ...; DSH_INSTALL_DIR=(unset)`），
+  于是仍然降级成「子会话：未创建」。
+  改成按候选锚点依次尝试，第一个能让三个包全部解析成功的胜出：
+  ①`DSH_INSTALL_DIR`（存在时最快）②从本模块自身路径逐级向上走 12 层
+  ③`<可执行文件目录>/resources/app.asar/dsh`。
+  不再手写「必须有 node_modules/@deepseek-ai」这种判断 —— 交给 Node 自己的
+  向上查找，锚点只要落在安装树内部就够。三个包必须全部 resolve，否则整组放弃，
+  避免拿半套模块去建子会话。
+
 ## 0.4.0
 
 - 修复「子会话：未创建」。`lib/child.js` 原来用裸 `import('@deepseek-ai/dsh-llm')`
