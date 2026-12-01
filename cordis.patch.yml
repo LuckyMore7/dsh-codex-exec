@@ -16,3 +16,8 @@
         defaultModel: 'gpt-6-luna'
         defaultEffort: 'medium'
         defaultRole: 'executor'
+        # Codex 不读系统代理，只认进程环境变量。DSH 进程通常没有 HTTP(S)_PROXY，
+        # 不填这里会直连超时（现象：卡满 timeout，事件流只有
+        # "Reconnecting... n/5 (workspace routing discovery timed out)"）。
+        # 按本机实际代理改；留空字符串 = 不注入，沿用继承的环境。
+        proxy: 'http://127.0.0.1:7897'

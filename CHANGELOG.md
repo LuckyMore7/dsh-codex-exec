@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.7
+
+本仓库从 `LemonServer/dsh-codex-exec` 0.3.6 fork，改动集中在 Windows 本机可用性。
+
+- 新增 `proxy` 配置项：spawn codex 时注入 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`，并自动把
+  `localhost,127.0.0.1,::1` 并入 `NO_PROXY`。此前插件不带代理启动 codex，直连会在
+  `workspace routing discovery` 阶段超时，表现为整个调用卡满 `timeoutMs` 后判失败
+- README 补充代理章节与失败现象，说明改完配置必须重启 DSH 而不是刷新页面
+
 ## 0.3.6
 
 - 默认不再设置超时：`timeoutMs: 0` 时插件不杀进程，工具描述符也不声明 `timeoutMs`，宿主因此不装 deadline，正在工作的 Codex 不会被中途判失败

@@ -63,9 +63,29 @@ dsh plugin --profile <profile> add <生成的 tgz>
 
 需要硬性预算时在 `cordis.patch.yml` 里设一个正数（同时作用于宿主 deadline 和插件自身的看门狗），或在单次调用里传 `timeoutMs`。
 
+## 代理（Windows 上必看）
+
+Codex **不读系统代理设置**，只认进程环境变量 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`。
+DSH 自己启动时通常不带这些变量，于是插件拉起的 codex 会直连并在 90 秒后被判超时，
+事件流里只有：
+
+```
+{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery timed out)"}
+```
+
+插件在 spawn codex 时注入 `config.proxy` 指定的代理，并自动把 `localhost,127.0.0.1,::1`
+加进 `NO_PROXY`（本机回环不能走代理，否则 app-server 会自己绕死）。在
+`cordis.patch.yml` 里按本机实际地址改：
+
+```yaml
+proxy: 'http://127.0.0.1:7897'
+```
+
+留空字符串表示不注入、沿用继承的环境。**改完必须重启 DSH**，仅刷新页面不生效。
+
 ## 配置文件
 
-在 `cordis.patch.yml` 中可设置 `codexCommand`（建议保持 `codex` 让插件自查）、`sandbox`、`timeoutMs`、`defaultModel`、`defaultEffort`、`defaultRole` 和 `models`。`models` 留空表示自动读取模型目录。
+在 `cordis.patch.yml` 中可设置 `codexCommand`（建议保持 `codex` 让插件自查）、`sandbox`、`timeoutMs`、`defaultModel`、`defaultEffort`、`defaultRole`、`models` 和 `proxy`。`models` 留空表示自动读取模型目录。
 
 ## 子会话
 
