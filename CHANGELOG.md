@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- 修复「子会话：未创建」。`lib/child.js` 原来用裸 `import('@deepseek-ai/dsh-llm')`
+  加载宿主包，而这几个包只随 DSH 本体发布、不在 profile 的 `node_modules` 里，所以每次都
+  `Cannot find package '@deepseek-ai/dsh-llm' imported from ...\dsh-codex-exec\lib\child.js`，
+  Codex 的执行过程没地方镜像，工具卡只显示结果。
+  改法：以 `DSH_INSTALL_DIR`（DSH 自己导出的、指向 `@deepseek-ai/dsh` 安装目录的环境变量）
+  为锚点建 `createRequire`，把三个包 resolve 成绝对 `file://` URL 再动态 import。
+  这样绕开了「插件目录里没有宿主包」的问题，也不依赖 profile 的扁平化布局。
+  解析只在 DSH 的 Electron 运行时里成立（它认识 `app.asar`），纯 node 下仍会失败并降级成
+  纯工具卡 —— 那正是原来的行为，所以不会因为这次改动把插件搞挂。
+
 ## 0.3.9
 
 - 只读角色（reviewer / planner）的提示词重写。在 read-only 沙箱下，Codex 会把提示词里的
